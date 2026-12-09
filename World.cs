@@ -42,6 +42,7 @@ public sealed class Creature
     public float Cd, Flash, Calm, Buff, HurtShow, HopY, HopPhase;
     public bool Visible, Thrown, Burst, Remove, Moved;
     public bool FightHero; // şövalyeyle düelloda
+    public float Power = 1; // şövalyenin seviyesine göre can/hasar çarpanı
     public readonly HashSet<int> ThrowHits = new();
 
     public bool Alive => State != St.Dead && State != St.Spawn;
@@ -567,14 +568,29 @@ public sealed class World
         if (c == null) return;
         c.FightHero = true;
         c.Target = null;
+        MatchHero(c);
         Fights++;
         Set(c, St.Chase);
         Text("!", c.X, c.Y - c.Hover - c.Art.Idle0.H - 3, Col.Hex("#FF5C5C"), 0.6f);
     }
 
+    /// <summary>
+    /// Şövalye seviye atladıkça vuruşu güçlenir; düelloya giren yaratığı da ona göre büyüt ki
+    /// her seviyede kavga birkaç vuruş sürsün, tek atışta bitmesin. Görünen seviye ve XP değişmez.
+    /// </summary>
+    public void MatchHero(Creature m)
+    {
+        float want = 1 + 0.22f * (Hero.Lv - 1);
+        if (m.Power >= want) return;
+        float k = want / m.Power;
+        m.MaxHp = (int)MathF.Ceiling(m.MaxHp * k);
+        m.Hp *= k;
+        m.Power = want;
+    }
+
     private int Roll(Creature m, out bool crit)
     {
-        float dmg = R.Next(m.Sp.DmgMin, m.Sp.DmgMax + 1) + (m.Lv - 1);
+        float dmg = (R.Next(m.Sp.DmgMin, m.Sp.DmgMax + 1) + (m.Lv - 1)) * (1 + (m.Power - 1) * 0.5f);
         if (m.Buff > 0) dmg *= 1.3f;
         crit = R.NextSingle() < 0.12f;
         if (crit) dmg *= 1.8f;

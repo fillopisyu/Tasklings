@@ -526,6 +526,7 @@ public sealed class Hero
 
     private void HitMob(Creature m, float mul, float knock, float launch)
     {
+        _w.MatchHero(m);
         float raw = R.Next(4, 8) + (Lv - 1) * 1.2f;
         bool crit = R.NextSingle() < 0.15f;
         int dmg = (int)MathF.Ceiling(raw * mul * (crit ? 1.8f : 1f));

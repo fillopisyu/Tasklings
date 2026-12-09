@@ -11,7 +11,7 @@
     <AssemblyName>Tasklings</AssemblyName>
     <RootNamespace>Tasklings</RootNamespace>
     <Product>Tasklings</Product>
-    <Version>0.2.5</Version>
+    <Version>0.2.6</Version>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <Description>Pixel creatures on your taskbar</Description>
     <Company>Tasklings</Company>

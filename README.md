@@ -19,21 +19,6 @@ That's all. Tasklings installs itself for your user account (no admin rights nee
 
 To update, download the new version and double-click it again. Your settings are kept.
 
-## The cast
-
-![Shroom, Ember, Buzz and Alp](docs/closeup.png)
-
-| | |
-|---|---|
-| **Alp** | The knight. Sword combos, a dash, a flame slash and a ground slam. Gets stronger with every win. |
-| **Slime** | Bounces in and body-slams. |
-| **Shroom** | Carries a tiny sword and knows how to use it. |
-| **Ember** | Keeps its distance and throws fireballs. |
-| **Rockhead** | Slow, tough, hits hard enough to shake the screen. |
-| **Buzz** | Fast, fragile, never stops moving. |
-
-Creatures level up when they win. The strongest one gets a crown. Whoever steps up to fight Alp is matched to his level, so a duel stays a real back-and-forth at level 40 just like at level 1.
-
 ## Things you can do
 
 | Do this | What happens |
@@ -154,3 +139,7 @@ Add `--portable` when launching the exe if you want to run it from wherever it i
 ## Requirements
 
 Windows 10 (1607 or newer) or Windows 11, 64-bit.
+
+## License
+
+[MIT](LICENSE)

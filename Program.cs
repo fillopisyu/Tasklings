@@ -68,6 +68,12 @@ public static class Startup
             else k.DeleteValue("Tasklings", false);
         }
     }
+
+    public static void Register(string exe)
+    {
+        using var k = Registry.CurrentUser.OpenSubKey(RunKey, true);
+        k?.SetValue("Tasklings", $"\"{exe}\"");
+    }
 }
 
 /// <summary>Eski adla ("Barbarlar") kurulmuş sürümden ayarları ve başlangıç kaydını devralır.</summary>
@@ -120,12 +126,42 @@ internal static class Program
             return;
         }
 
-        using var mutex = new Mutex(true, "Tasklings.Tekil", out bool first);
-        if (!first) return;
+        if (args.Length == 3 && args[0] == "--showcase")
+        {
+            Showcase.Record(args[1], args[2]);
+            return;
+        }
+        if (args.Length == 2 && args[0] == "--icon")
+        {
+            Showcase.Icon(args[1]);
+            return;
+        }
 
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+
+        if (args.Contains("--uninstall"))
+        {
+            Installer.Uninstall(args.Contains("--quiet"));
+            return;
+        }
+        if (!args.Contains("--portable") && Installer.ShouldInstall())
+        {
+            try
+            {
+                Installer.Install();
+                return;
+            }
+            catch
+            {
+                // kurulamadıysa olduğu yerden çalışmaya devam et
+            }
+        }
+
+        using var mutex = new Mutex(true, Installer.MutexName, out bool first);
+        if (!first) return;
+        using var quit = new EventWaitHandle(false, EventResetMode.AutoReset, Installer.QuitEvent);
 
         Legacy.Migrate();
         var cfg = Settings.Load();
@@ -139,6 +175,15 @@ internal static class Program
         catch { }
         var overlay = new Overlay(cfg);
         using var tray = new Tray(overlay, cfg);
+
+        // Kurulum ya da kaldırma sırasında yeni sürüm bu örneğin kapanmasını isteyebilir
+        new Thread(() =>
+        {
+            quit.WaitOne();
+            try { overlay.BeginInvoke(Application.Exit); } catch { }
+        }) { IsBackground = true }.Start();
+
+        if (args.Contains("--welcome")) overlay.Shown += (_, _) => tray.Welcome();
         Application.Run(overlay);
     }
 }
@@ -249,6 +294,9 @@ internal sealed class Tray : IDisposable
     }
 
     private void Hook() => _overlay.World.ChampionChanged += Sync;
+
+    public void Welcome() => _icon.ShowBalloonTip(6000, "Tasklings is running",
+        "Your creatures are on the taskbar. Right-click one of them, or this icon, for options.", ToolTipIcon.None);
 
     private void Sync()
     {

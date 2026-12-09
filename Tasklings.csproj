@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -11,7 +11,10 @@
     <AssemblyName>Tasklings</AssemblyName>
     <RootNamespace>Tasklings</RootNamespace>
     <Product>Tasklings</Product>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Description>Pixel creatures on your taskbar</Description>
+    <Company>Tasklings</Company>
     <SatelliteResourceLanguages>tr</SatelliteResourceLanguages>
     <TieredPGO>true</TieredPGO>
     <ServerGarbageCollection>false</ServerGarbageCollection>

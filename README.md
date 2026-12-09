@@ -2,6 +2,8 @@
 
 Tiny pixel creatures that live on top of your Windows taskbar, and a knight who duels them one at a time.
 
+**Works on Windows 10 and Windows 11** (64-bit) · one-click install · no admin rights needed
+
 ![Tasklings running on the Windows 11 taskbar](docs/demo.gif)
 
 They walk along the top edge of the taskbar while you work. Alp, the knight, picks a fight with one of them, wins or loses, and moves on to the next. It's there when you glance down and out of the way when you don't: clicks go straight through to whatever is underneath.

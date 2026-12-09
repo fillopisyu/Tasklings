@@ -589,8 +589,9 @@ public sealed class Hero
 
     private void GainXp(int xp)
     {
+        if (Lv >= World.MaxLevel) return;
         Xp += xp;
-        while (Xp >= Lv * 30)
+        while (Lv < World.MaxLevel && Xp >= Lv * 30)
         {
             Xp -= Lv * 30;
             Lv++;
@@ -856,7 +857,7 @@ public sealed class Hero
             string tag = Name + " LV" + Lv + " · " + Kills;
             tag = Name + " LV" + Lv;
             int w = PixelFont.Width(tag);
-            PixelFont.Draw(c, tag, (int)X - w / 2, (int)Y - 36, Col.Hex("#7FE7FF"), Col.A(Col.Hex("#0B0E14"), 0.9f));
+            PixelFont.Draw(c, tag, PixelFont.CenterX(c, (int)X, w), (int)Y - 36, Col.Hex("#7FE7FF"), Col.A(Col.Hex("#0B0E14"), 0.9f));
         }
         if (Combo >= 5 && _comboTimer > 0)
         {
@@ -864,7 +865,7 @@ public sealed class Hero
             float a = MathF.Min(1, _comboTimer / 0.5f);
             int w = PixelFont.Width(s);
             uint col = Combo >= 10 ? Col.Hex("#FF5A1F") : Combo >= 6 ? Col.Hex("#FF9E3D") : Col.Hex("#FFE45C");
-            PixelFont.Draw(c, s, (int)X - w / 2, (int)Y - (hovered ? 44 : 37), Col.A(col, a), Col.A(Col.Hex("#0B0E14"), 0.9f * a));
+            PixelFont.Draw(c, s, PixelFont.CenterX(c, (int)X, w), (int)Y - (hovered ? 44 : 37), Col.A(col, a), Col.A(Col.Hex("#0B0E14"), 0.9f * a));
         }
     }
 

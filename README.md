@@ -53,9 +53,44 @@ On a 2560×1440 Windows 11 machine it uses about **0.05% CPU** and **60 MB of me
 
 ## Uninstall
 
-**Settings → Apps → Installed apps → Tasklings → Uninstall.**
+- **Windows 11:** Settings → Apps → Installed apps → Tasklings → Uninstall
+- **Windows 10:** Settings → Apps → Apps & features → Tasklings → Uninstall
 
 This removes the app, its Start menu entry, the startup entry and its settings.
+
+## FAQ
+
+**Does it work on macOS or Linux?**
+
+No. Tasklings draws directly on top of the Windows taskbar using Windows APIs, so it's Windows only.
+
+**Which versions of Windows?**
+
+Windows 11 and Windows 10 (version 1607 or newer), 64-bit. Windows 7 and 8 aren't supported.
+
+**I don't want it to start with Windows.**
+
+Right-click the tray icon and uncheck **Start with Windows**. You can still open it from the Start menu whenever you like.
+
+**Will it get in the way of games or videos?**
+
+No. When something goes fullscreen, Tasklings hides and pauses itself.
+
+**My taskbar is on the side / set to auto-hide.**
+
+The creatures walk along the bottom edge of your main screen either way.
+
+**Does it go online or collect anything?**
+
+No. It has no network code at all.
+
+**Do levels go up forever?**
+
+They stop at 50. Levels start fresh each time Tasklings starts.
+
+**Where are the files?**
+
+The app is in `%LocalAppData%\Programs\Tasklings`, settings are in `%AppData%\Tasklings`.
 
 ## Building from source
 
@@ -107,4 +142,4 @@ Tasklings is the one where they fight.
 
 ## Requirements
 
-Windows 10 or 11, 64-bit.
+Windows 10 (1607 or newer) or Windows 11, 64-bit.

@@ -487,6 +487,9 @@ public sealed class World
     // ═══════════════════════════ Kavga ═══════════════════════════
 
     /// <summary>Şövalyeyle yaratık arasında gövdeler üst üste binmeden kalınacak merkez mesafesi.</summary>
+    /// <summary>Seviyeler sonsuza kadar artmasın: yazılar kısa, denge yerinde kalsın.</summary>
+    public const int MaxLevel = 50;
+
     public static float Gap(Creature m) => 7 + m.Art.Idle0.W / 2f;
 
     private static bool Free(Creature m) => m.Alive && m.Visible && !m.FightHero && m.State is St.Idle or St.Walk;
@@ -667,8 +670,9 @@ public sealed class World
 
     private void GainXp(Creature m, int xp)
     {
+        if (m.Lv >= MaxLevel) return;
         m.Xp += xp;
-        while (m.Xp >= m.Lv * 20)
+        while (m.Lv < MaxLevel && m.Xp >= m.Lv * 20)
         {
             m.Xp -= m.Lv * 20;
             m.Lv++;
@@ -1041,7 +1045,7 @@ public sealed class World
         {
             float a = MathF.Min(1, t.Life / t.Max * 2.5f);
             int w = PixelFont.Width(t.S) * t.Scale;
-            PixelFont.Draw(c, t.S, (int)t.X - w / 2, (int)t.Y - (t.Scale - 1) * 5, Col.A(t.C, a), Col.A(ink, a), t.Scale);
+            PixelFont.Draw(c, t.S, PixelFont.CenterX(c, (int)t.X, w), (int)t.Y - (t.Scale - 1) * 5, Col.A(t.C, a), Col.A(ink, a), t.Scale);
         }
 
         c.OffX = 0;
@@ -1122,7 +1126,7 @@ public sealed class World
         {
             string tag = m.Name + " LV" + m.Lv;
             int w = PixelFont.Width(tag);
-            PixelFont.Draw(c, tag, x - w / 2, barY - 8, 0xFFFFFFFF, Col.A(Col.Hex("#0B0E14"), 0.9f));
+            PixelFont.Draw(c, tag, PixelFont.CenterX(c, x, w), barY - 8, 0xFFFFFFFF, Col.A(Col.Hex("#0B0E14"), 0.9f));
         }
     }
 }

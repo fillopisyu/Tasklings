@@ -161,6 +161,9 @@ public sealed class Sprite
 /// <summary>3x5 piksel yazı tipi (Türkçe harflerle).</summary>
 public static class PixelFont
 {
+    /// <summary>Ortalanmış yazının sol kenarı; ekranın dışına taşmasın diye kenarlara yaslanır.</summary>
+    public static int CenterX(Canvas c, int cx, int width) => Math.Clamp(cx - width / 2, 1, Math.Max(1, c.W - width - 1));
+
     private static readonly Dictionary<char, string> G = new()
     {
         ['A'] = ".x.x.xxxxx.xx.x", ['B'] = "xx.x.xxx.x.xxx.", ['C'] = ".xxx..x..x...xx",

@@ -195,7 +195,7 @@ internal sealed class Tray : IDisposable
     private readonly Overlay _overlay;
     private readonly Settings _cfg;
     private readonly ContextMenuStrip _menu;
-    private readonly ToolStripMenuItem _champ, _peace, _pause, _startup, _nums;
+    private readonly ToolStripMenuItem _summon, _champ, _peace, _pause, _startup, _nums;
     private readonly ToolStripMenuItem[] _pop;
 
     public Tray(Overlay overlay, Settings cfg)
@@ -214,7 +214,7 @@ internal sealed class Tray : IDisposable
 
         var title = new ToolStripMenuItem("Tasklings") { Enabled = false, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
         _champ = new ToolStripMenuItem("No champion yet") { Enabled = false };
-        var summon = new ToolStripMenuItem("Summon a creature", null, (_, _) => _overlay.World.Spawn());
+        var summon = _summon = new ToolStripMenuItem("Summon a creature", null, (_, _) => _overlay.World.Spawn());
 
         var popMenu = new ToolStripMenuItem("Max creatures");
         _pop = new[] { ("Few (3)", 3), ("Some (5)", 5), ("Many (8)", 8) }
@@ -311,6 +311,9 @@ internal sealed class Tray : IDisposable
         string tip = c == null ? "Tasklings" : $"Tasklings · Champion: {c.Name} Lv {c.Lv}";
         _icon.Text = tip.Length > 63 ? tip[..63] : tip;
         _peace.Checked = _cfg.Peace;
+        bool full = _overlay.World.Mobs.Count(m => m.State != St.Dead) >= World.HardCap;
+        _summon.Enabled = !full;
+        _summon.Text = full ? $"Summon a creature (max {World.HardCap})" : "Summon a creature";
         _pause.Checked = _overlay.Paused;
         try { _startup.Checked = Startup.Enabled; } catch { }
         foreach (var it in _pop) it.Checked = (int)it.Tag! == _cfg.Population;

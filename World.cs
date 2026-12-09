@@ -178,8 +178,12 @@ public sealed class World
         _spawnTimer = _initialSpawns < Population ? 0.5f + R.NextSingle() * 0.6f : 5f + R.NextSingle() * 9f;
     }
 
-    public void Spawn(Kind? kind = null)
+    /// <summary>Elle çağırma dahil, sahnede aynı anda olabilecek en fazla yaratık.</summary>
+    public const int HardCap = 12;
+
+    public bool Spawn(Kind? kind = null)
     {
+        if (Mobs.Count(m => m.State != St.Dead) >= HardCap) return false;
         Species sp;
         if (kind is Kind k) sp = Species.All.First(s => s.Kind == k);
         else
@@ -214,6 +218,7 @@ public sealed class World
         };
         Set(c, St.Spawn);
         Mobs.Add(c);
+        return true;
     }
 
     private void Set(Creature m, St s)
@@ -276,6 +281,7 @@ public sealed class World
                 Settle(m, dt);
                 if (m.FightHero && Hero.Alive) { Set(m, St.Chase); break; }
                 Move(m, m.Face * sp.Speed * dt, turn: true);
+                if (Blocked(m)) m.Face = -m.Face; // önündekiyle itişmek yerine geri dön
                 if (m.T > m.Dur) { Set(m, St.Idle); m.Dur = 1f + R.NextSingle() * 2.5f; }
                 break;
 
@@ -307,9 +313,11 @@ public sealed class World
                     if (dist <= stop + 3 && m.Cd <= 0 && (!heroSwinging || m.Cd < -0.9f)) Set(m, St.Windup);
                     break;
                 }
+                float reach = Reach(m, m.Target!);
                 if (sp.Ranged && dist < 28) Move(m, -m.Face * sp.Speed * dt, turn: false);
-                else if (dist > (sp.Ranged ? sp.Range * 0.75f : sp.Range - 2)) Move(m, m.Face * sp.Speed * 1.35f * dt, turn: false);
-                if (dist <= sp.Range + 2 && m.Cd <= 0) Set(m, St.Windup);
+                else if (dist > (sp.Ranged ? sp.Range * 0.75f : reach - 2)) Move(m, m.Face * sp.Speed * 1.35f * dt, turn: false);
+                else if (!sp.Ranged && dist < reach - 6) Move(m, -m.Face * sp.Speed * 0.8f * dt, turn: false);
+                if (dist <= reach + 2 && m.Cd <= 0) Set(m, St.Windup);
                 break;
             }
 
@@ -450,6 +458,24 @@ public sealed class World
     }
 
 
+    /// <summary>Yakın dövüşte iki gövde iç içe girmeden vurabileceği merkez mesafesi.</summary>
+    private static float Reach(Creature m, Creature t) =>
+        m.Sp.Ranged ? m.Sp.Range : MathF.Max(m.Sp.Range, (m.Art.Idle0.W + t.Art.Idle0.W) / 2f + 1);
+
+    /// <summary>Yürüdüğü yönde gövdesine değen başka bir yaratık var mı?</summary>
+    private bool Blocked(Creature m)
+    {
+        foreach (var o in Mobs)
+        {
+            if (o == m || !o.Alive || !o.Visible || o.State is St.Held or St.Air) continue;
+            if (o.Sp.Hover > 5 != m.Sp.Hover > 5) continue;
+            float d = o.X - m.X;
+            if (MathF.Sign(d) != m.Face) continue;
+            if (MathF.Abs(d) < (o.Art.Idle0.W + m.Art.Idle0.W) / 2f + 1) return true;
+        }
+        return false;
+    }
+
     private void Separate(float dt)
     {
         for (int i = 0; i < Mobs.Count; i++)
@@ -460,15 +486,17 @@ public sealed class World
             {
                 var b = Mobs[j];
                 if (!b.Alive || b.State is St.Held or St.Air) continue;
-                if (a.Target == b || b.Target == a || a.FightHero || b.FightHero) continue;
+                if (a.Target == b || b.Target == a || (a.FightHero && b.FightHero)) continue;
                 if (a.Sp.Hover > 5 != b.Sp.Hover > 5) continue;
                 float d = b.X - a.X;
                 float need = (a.Art.Idle0.W + b.Art.Idle0.W) / 2f - 1;
                 if (MathF.Abs(d) < need)
                 {
                     float push = (need - MathF.Abs(d)) * 3f * dt * (d >= 0 ? 1 : -1);
-                    Move(a, -push, false);
-                    Move(b, push, false);
+                    // Düellodaki yaratık yerinde kalsın, kenardaki kenara çekilsin
+                    if (a.FightHero) Move(b, push * 2, false);
+                    else if (b.FightHero) Move(a, -push * 2, false);
+                    else { Move(a, -push, false); Move(b, push, false); }
                 }
             }
         }
@@ -590,7 +618,7 @@ public sealed class World
         }
 
         var t = m.Target;
-        if (t != null && t.Alive && t.State != St.Held && MathF.Abs(t.X - m.X) <= sp.Range + 6)
+        if (t != null && t.Alive && t.State != St.Held && MathF.Abs(t.X - m.X) <= Reach(m, t) + 6)
             Hit(t, dmg, m, crit);
     }
 

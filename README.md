@@ -53,8 +53,9 @@ On a 2560×1440 Windows 11 machine it uses about **0.05% CPU** and **60 MB of me
 
 ## Uninstall
 
-- **Windows 11:** Settings → Apps → Installed apps → Tasklings → Uninstall
-- **Windows 10:** Settings → Apps → Apps & features → Tasklings → Uninstall
+The quickest way: right-click the Tasklings icon in the system tray (it may be under the **^** arrow) and choose **Uninstall Tasklings…**
+
+You can also use **Control Panel → Programs and Features → Tasklings → Uninstall**. On some Windows 11 builds the Settings app is slow to pick up newly installed apps, so Tasklings may not show in Settings → Apps → Installed apps right away; Control Panel always lists it.
 
 This removes the app, its Start menu entry, the startup entry and its settings.
 

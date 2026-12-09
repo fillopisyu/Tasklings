@@ -31,6 +31,15 @@ internal static class Installer
     private static string SettingsDir => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Tasklings");
 
+    /// <summary>Bu örnek kurulu kopyadan mı çalışıyor (taşınabilir değil mi)?</summary>
+    public static bool IsInstalledCopy =>
+        Environment.ProcessPath is string p &&
+        string.Equals(Path.GetFullPath(p), Path.GetFullPath(InstalledExe), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Menüden kaldırma: ayrı bir süreç kaldırır, bu örnek kapanma sinyalini alıp çıkar.</summary>
+    public static void StartUninstall() =>
+        Process.Start(new ProcessStartInfo(InstalledExe, "--uninstall") { UseShellExecute = false });
+
     /// <summary>Kurulu kopya dışında bir yerden (ör. İndirilenler) açıldıysa kurulum gerekir.</summary>
     public static bool ShouldInstall()
     {
@@ -139,6 +148,7 @@ internal static class Installer
             string version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0";
             k.SetValue("DisplayName", "Tasklings");
             k.SetValue("DisplayVersion", version);
+            k.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
             k.SetValue("Publisher", "Tasklings");
             k.SetValue("DisplayIcon", InstalledExe);
             k.SetValue("InstallLocation", Dir);

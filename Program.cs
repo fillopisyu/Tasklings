@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
@@ -261,12 +261,18 @@ internal sealed class Tray : IDisposable
             Sync();
         });
         var quit = new ToolStripMenuItem("Quit", null, (_, _) => Application.Exit());
+        var uninstall = new ToolStripMenuItem("Uninstall Tasklings…", null, (_, _) =>
+        {
+            var ok = MessageBox.Show("Remove Tasklings from this computer?", "Tasklings",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+            if (ok == DialogResult.Yes) Installer.StartUninstall();
+        }) { Visible = Installer.IsInstalledCopy };
 
         _menu.Items.AddRange(new ToolStripItem[]
         {
             title, _champ, new ToolStripSeparator(),
             summon, popMenu, _nums, _peace, _pause, new ToolStripSeparator(),
-            _startup, quit,
+            _startup, uninstall, quit,
         });
         foreach (ToolStripItem it in _menu.Items) it.ForeColor = Color.FromArgb(240, 240, 240);
         foreach (var it in _pop) it.ForeColor = Color.FromArgb(240, 240, 240);

@@ -58,18 +58,18 @@ public sealed class Overlay : Form
         };
         MouseUp += (_, e) =>
         {
-            if (e.Button == MouseButtons.Left && _mouseDown)
-            {
-                _mouseDown = false;
-                Capture = false;
-                var (x, y) = CursorArt();
-                World.MouseUp(x, y);
-            }
+            if (e.Button == MouseButtons.Left && _mouseDown) ReleaseMouse();
             else if (e.Button == MouseButtons.Right)
             {
                 GetCursorPos(out var p);
                 ContextRequested?.Invoke(p.X, p.Y);
             }
+        };
+
+        // Fare başka bir pencereye kaçarsa bırakma olayı gelmeyebilir: tutulan yaratık havada kalmasın
+        MouseCaptureChanged += (_, _) =>
+        {
+            if (_mouseDown && !Capture) ReleaseMouse();
         };
 
         SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
@@ -142,6 +142,14 @@ public sealed class Overlay : Form
 
     public Action? ChampionHook;
 
+    private void ReleaseMouse()
+    {
+        _mouseDown = false;
+        Capture = false;
+        var (x, y) = CursorArt();
+        World.MouseUp(x, y);
+    }
+
 
     private (float x, float y) CursorArt()
     {
@@ -158,6 +166,7 @@ public sealed class Overlay : Form
         _lastFrame = now;
 
         var (mx, my) = CursorArt();
+        if (_mouseDown && (MouseButtons & MouseButtons.Left) == 0) ReleaseMouse();
         if (_mouseDown) World.MouseMove(mx, my, dt);
         World.Hovered = World.At(mx, my);
         World.HeroHovered = World.Hovered == null && World.Hero.HitTest(mx, my);

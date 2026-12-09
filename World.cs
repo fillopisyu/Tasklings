@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -300,7 +300,7 @@ public sealed class World
                 if (m.FightHero)
                 {
                     // Birbirine yapışmadan, karşı karşıya dur ve sırayla vur
-                    float stop = sp.Ranged ? 42 : 13;
+                    float stop = sp.Ranged ? 42 : Gap(m) + 1;
                     if (dist > stop) Move(m, m.Face * sp.Speed * 1.35f * dt, turn: false);
                     else if (dist < stop - 4) Move(m, -m.Face * sp.Speed * 0.8f * dt, turn: false);
                     bool heroSwinging = Hero.State == HSt.Attack;
@@ -463,9 +463,10 @@ public sealed class World
                 if (a.Target == b || b.Target == a || a.FightHero || b.FightHero) continue;
                 if (a.Sp.Hover > 5 != b.Sp.Hover > 5) continue;
                 float d = b.X - a.X;
-                if (MathF.Abs(d) < 10)
+                float need = (a.Art.Idle0.W + b.Art.Idle0.W) / 2f - 1;
+                if (MathF.Abs(d) < need)
                 {
-                    float push = (10 - MathF.Abs(d)) * 3f * dt * (d >= 0 ? 1 : -1);
+                    float push = (need - MathF.Abs(d)) * 3f * dt * (d >= 0 ? 1 : -1);
                     Move(a, -push, false);
                     Move(b, push, false);
                 }
@@ -478,11 +479,15 @@ public sealed class World
         {
             if (!m.FightHero || !m.Alive || m.State is St.Held or St.Air) continue;
             float d = m.X - Hero.X;
-            if (MathF.Abs(d) < 9) Move(m, (d >= 0 ? 1 : -1) * (9 - MathF.Abs(d)) * 8 * dt, false);
+            float g = Gap(m) - 2;
+            if (MathF.Abs(d) < g) Move(m, (d >= 0 ? 1 : -1) * (g - MathF.Abs(d)) * 8 * dt, false);
         }
     }
 
     // ═══════════════════════════ Kavga ═══════════════════════════
+
+    /// <summary>Şövalyeyle yaratık arasında gövdeler üst üste binmeden kalınacak merkez mesafesi.</summary>
+    public static float Gap(Creature m) => 7 + m.Art.Idle0.W / 2f;
 
     private static bool Free(Creature m) => m.Alive && m.Visible && !m.FightHero && m.State is St.Idle or St.Walk;
 
@@ -577,7 +582,7 @@ public sealed class World
 
         if (m.FightHero)
         {
-            if (Hero.Alive && MathF.Abs(Hero.X - m.X) <= MathF.Max(sp.Range, 13) + 5) Hero.TakeHit(dmg, m.Face);
+            if (Hero.Alive && MathF.Abs(Hero.X - m.X) <= Gap(m) + 8) Hero.TakeHit(dmg, m.Face);
             return;
         }
 

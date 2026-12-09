@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -362,11 +362,12 @@ public sealed class Hero
 
         if (_gap > 0) return;
 
-        if (dist <= 17)
+        float gap = World.Gap(t);
+        if (dist <= gap + 5)
         {
             StartMove(NextCombo(t));
         }
-        else if (dist <= 70 && dist > 30 && _dashCd <= 0 && Grounded)
+        else if (dist <= 70 && dist > gap + 16 && _dashCd <= 0 && Grounded)
         {
             _dashCd = 3.5f;
             StartMove(Mv.Dash);
@@ -511,7 +512,8 @@ public sealed class Hero
         {
             if (!m.FightHero || !m.Alive || !m.Visible || m.State == St.Held || _hitSet.Contains(m.Id)) continue;
             float dx = (m.X - X) * Face;
-            bool inX = around ? MathF.Abs(m.X - X) <= range : dx >= -4 && dx <= range;
+            float reach = range + m.Art.Idle0.W / 2f - 4; // menzil yaratığın yakın kenarına göre
+            bool inX = around ? MathF.Abs(m.X - X) <= reach : dx >= -4 && dx <= reach;
             float top = m.Y - m.Hover - m.Art.Idle0.H, bottom = m.Y - m.Hover;
             bool inY = bottom >= Y - 30 && top <= Y + 2;
             if (!inX || !inY) continue;

@@ -30,7 +30,7 @@ To update, download the new version and double-click it again. Your settings are
 | **Rockhead** | Slow, tough, hits hard enough to shake the screen. |
 | **Buzz** | Fast, fragile, never stops moving. |
 
-Creatures level up when they win. The strongest one gets a crown.
+Creatures level up when they win. The strongest one gets a crown. Whoever steps up to fight Alp is matched to his level, so a duel stays a real back-and-forth at level 40 just like at level 1.
 
 ## Things you can do
 
@@ -43,7 +43,7 @@ Creatures level up when they win. The strongest one gets a crown.
 | Right-click any character, or the tray icon | Open the menu |
 | Left-click the tray icon | Pause / resume |
 
-From the menu you can summon a creature, set the maximum number on screen (3, 5 or 8), turn on damage numbers, switch to peace mode (no fighting, just hearts), pause, or stop it from starting with Windows.
+From the menu you can summon a creature, set how many roam on their own (3, 5 or 8), turn on damage numbers, switch to peace mode (no fighting, just hearts), pause, stop it from starting with Windows, or uninstall it.
 
 When a fullscreen game or video is running, Tasklings hides and waits until you're back.
 
@@ -100,9 +100,13 @@ The creatures walk along the bottom edge of your main screen either way.
 
 No. It has no network code at all.
 
+**Will the creatures fill up my taskbar?**
+
+No. New ones only appear until the number you picked in **Max creatures** is reached. Summoning by hand stops at 12, peace mode included.
+
 **Do levels go up forever?**
 
-They stop at 50. Levels start fresh each time Tasklings starts.
+They stop at 50. Levels start fresh each time Tasklings starts. Creatures that challenge the knight scale to his level, so fights don't turn into one-hit wins as he gets stronger.
 
 **Where are the files?**
 
@@ -144,17 +148,6 @@ Add `--portable` when launching the exe if you want to run it from wherever it i
 ![Knight moves](docs/knight-moves.png)
 
 </details>
-
-## Similar projects
-
-Desktop pets have been around for a long time. A few worth a look:
-
-- [eSheep](https://github.com/Adrianotiger/desktopPet), the sheep that has been walking on windows since the 90s
-- [Shimeji](https://alternativeto.net/software/shimeji), mascots that climb, fall and multiply across your screen
-- [DesktopRat](https://github.com/TomaPope/DesktopRat), a rat that hangs out on the taskbar
-- [Taskbar Cat](https://windhawk.net/mods/taskbar-cat), a taskbar cat for Windhawk
-
-Tasklings is the one where they fight.
 
 ## Requirements
 

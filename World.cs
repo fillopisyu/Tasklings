@@ -149,7 +149,12 @@ public sealed class World
             Engage();
         }
 
-        foreach (var m in Mobs.ToArray()) UpdateMob(m, dt);
+        foreach (var m in Mobs.ToArray())
+        {
+            UpdateMob(m, dt);
+            // Havada değilse kimse zeminin altında (görev çubuğunun içinde) kalmasın
+            if (m.Y > Ground && m.State is not (St.Air or St.Held or St.Spawn)) m.Y = Ground;
+        }
         Hero.Update(dt);
         Separate(dt);
         Mobs.RemoveAll(m => m.Remove);
@@ -381,6 +386,7 @@ public sealed class World
                     // Uçanlar havada toparlanır
                     m.Thrown = false;
                     if (m.Y < Ground - 30) { m.VX *= MathF.Pow(0.05f, dt); break; }
+                    m.Y = MathF.Min(m.Y, Ground); // hızlı düşerken zeminin altına geçmiş olabilir
                     Set(m, St.Idle); m.Dur = 1; m.VX = 0; m.VY = 0;
                     break;
                 }
@@ -446,6 +452,7 @@ public sealed class World
     private void Settle(Creature m, float dt)
     {
         if (m.Y < Ground) m.Y = MathF.Min(Ground, m.Y + 70 * dt);
+        else m.Y = Ground; // görev çubuğunun içine asla girmesin
     }
 
     private void Move(Creature m, float dx, bool turn)
